@@ -1,0 +1,4 @@
+{
+  "issuer": "https://issuer.pqeid.g-roch.ch",
+  "token_endpoint": "https://issuer.pqeid.g-roch.ch/oid4vci/api/token"
+}

@@ -1,0 +1,40 @@
+services:
+  trust-registry-db:
+    image: postgres:17.8
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: trust-registry-db
+    ports:
+      - "5390:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d trust-registry-db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - trust_registry_db_data:/var/lib/postgresql/data
+
+  swiyu-registry-trust-data-service:
+    build:
+      context: ../..
+      dockerfile: docker/swiyu-registry-trust-data-service/Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      SPRING_DOCKER_COMPOSE_ENABLED: "false"
+      SERVER_PORT: 8390
+      SPRING_DATASOURCE_URL: jdbc:postgresql://trust-registry-db:5432/trust-registry-db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: secret
+      # Unlike identifier/status, this repo's own application-local.yml already uses the
+      # correct property (spring.jpa.properties.hibernate.hbm2ddl.auto) and ships its own
+      # init-schema-for-local-startup.sql (spring.sql.init), so no ddl-auto/schema override
+      # should be needed here.
+    ports:
+      - "8390:8390"
+    depends_on:
+      trust-registry-db:
+        condition: service_healthy
+
+volumes:
+  trust_registry_db_data:

@@ -1,0 +1,19 @@
+{
+  "client_id": "did:webvh:QmYm89xF3AcfCwPtnfHN5h7NU42itb2g455fGhXS3m5hjz:identifier-reg.pqeid.g-roch.ch:api:v1:did:b1f87fc5-9304-4074-89b2-fc969e09646c",
+  "client_name#en": "Development Demo Verifier",
+  "client_name#fr": "V\u00e9rificateur de d\u00e9monstration de d\u00e9veloppement",
+  "client_name#de-DE": "Entwicklungs-Demo-Verifizierer",
+  "client_name#de-CH": "Entwickligs-Demo-Verifizier",
+  "client_name#de": "Entwicklungs-Demo-Verifizierer (Fallback DE)",
+  "client_name": "DEV Demo Verifier (Base)",
+  "logo_uri": "www.example.com/logo.png",
+  "logo_uri#fr": "www.example.com/logo_fr.png",
+  "vp_formats": {
+    "jwt_vp": {
+      "alg": [
+        "ML-DSA-65-ES256",
+        "ML-DSA-65-ES256"
+      ]
+    }
+  }
+}

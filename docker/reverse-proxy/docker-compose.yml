@@ -1,0 +1,24 @@
+services:
+  reverse-proxy:
+    image: nginx:alpine
+    # Internal Docker DNS aliases for the public *.pqeid.g-roch.ch hostnames: containers
+    # resolving these (e.g. swiyu-verifier-service checking the issuer DID via
+    # identifier-reg.pqeid.g-roch.ch) hit this container directly over the compose network
+    # instead of round-tripping through real DNS + the host's NAT/router (which fails from
+    # inside a container on this host - hairpin NAT / stub-resolver issue). nginx still
+    # routes correctly since it dispatches by SNI/Host header, not by source IP.
+    networks:
+      default:
+        aliases:
+          - issuer.pqeid.g-roch.ch
+          - verifier.pqeid.g-roch.ch
+          - wallet.pqeid.g-roch.ch
+          - identifier-reg.pqeid.g-roch.ch
+          - status-reg.pqeid.g-roch.ch
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+    restart: unless-stopped

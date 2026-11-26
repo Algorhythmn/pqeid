@@ -1,0 +1,72 @@
+[submodule "swiyu-admin-ch.github.io"]
+	path = repos/swiyu-admin-ch.github.io
+	url = https://github.com/swiyu-admin-ch/swiyu-admin-ch.github.io.git
+[submodule "swiyu-verifier"]
+	path = repos/swiyu-verifier
+	url = https://github.com/g-roch/pqeid-swiyu-verifier.git
+[submodule "swiyu-issuer"]
+	path = repos/swiyu-issuer
+	url = https://github.com/g-roch/pqeid-swiyu-issuer.git
+[submodule "swiyu-generic-application-test"]
+	path = repos/swiyu-generic-application-test
+	url = https://github.com/swiyu-admin-ch/swiyu-generic-application-test.git
+[submodule "repos/swiyu-generic-test-wallet"]
+	path = repos/swiyu-generic-test-wallet
+	url = https://github.com/g-roch/pqeid-swiyu-generic-test-wallet.git
+[submodule "repos/eidch-android-wallet"]
+	path = repos/eidch-android-wallet
+	url = https://github.com/g-roch/pqeid-eidch-android-wallet.git
+[submodule "repos/swiyu-core-business-service"]
+	path = repos/swiyu-core-business-service
+	url = https://github.com/g-roch/pqeid-swiyu-core-business-service.git
+[submodule "repos/swiyu-registry-identifier-data-service"]
+	path = repos/swiyu-registry-identifier-data-service
+	url = https://github.com/g-roch/pqeid-swiyu-registry-identifier-data-service.git
+[submodule "repos/swiyu-registry-status-data-service"]
+	path = repos/swiyu-registry-status-data-service
+	url = https://github.com/g-roch/pqeid-swiyu-registry-status-data-service.git
+[submodule "repos/swiyu-registry-trust-data-service"]
+	path = repos/swiyu-registry-trust-data-service
+	url = https://github.com/g-roch/pqeid-swiyu-registry-trust-data-service.git
+[submodule "repos/didtoolbox-java"]
+	path = repos/didtoolbox-java
+	url = https://github.com/g-roch/pqeid-didtoolbox-java.git
+[submodule "repos/jeap-spring-boot-parent"]
+	path = repos/jeap-spring-boot-parent
+	url = https://github.com/jeap-admin-ch/jeap-spring-boot-parent.git
+[submodule "repos/jeap-internal-spring-boot-parent"]
+	path = repos/jeap-internal-spring-boot-parent
+	url = https://github.com/jeap-admin-ch/jeap-internal-spring-boot-parent.git
+[submodule "repos/jeap-spring-boot-starters"]
+	path = repos/jeap-spring-boot-starters
+	url = https://github.com/jeap-admin-ch/jeap-spring-boot-starters.git
+[submodule "repos/jeap-spring-boot-db-migration-starter"]
+	path = repos/jeap-spring-boot-db-migration-starter
+	url = https://github.com/jeap-admin-ch/jeap-spring-boot-db-migration-starter.git
+[submodule "repos/jeap-messaging"]
+	path = repos/jeap-messaging
+	url = https://github.com/jeap-admin-ch/jeap-messaging.git
+[submodule "repos/jeap-messaging-outbox"]
+	path = repos/jeap-messaging-outbox
+	url = https://github.com/jeap-admin-ch/jeap-messaging-outbox.git
+[submodule "repos/jeap-crypto"]
+	path = repos/jeap-crypto
+	url = https://github.com/jeap-admin-ch/jeap-crypto.git
+[submodule "repos/jeap-audit"]
+	path = repos/jeap-audit
+	url = https://github.com/jeap-admin-ch/jeap-audit.git
+[submodule "repos/jeap-oauth-mock-server"]
+	path = repos/jeap-oauth-mock-server
+	url = https://github.com/jeap-admin-ch/jeap-oauth-mock-server.git
+[submodule "repos/swiyu-generic-java-lib"]
+	path = repos/swiyu-generic-java-lib
+	url = https://github.com/g-roch/pqeid-swiyu-generic-java-lib.git
+[submodule "repos/nimbus-jose-jwt"]
+	path = repos/nimbus-jose-jwt
+	url = https://github.com/g-roch/pqeid-nimbus-jose-jwt.git
+[submodule "repos/didresolver"]
+	path = repos/didresolver
+	url = https://github.com/g-roch/pqeid-didresolver
+[submodule "repos/didresolver-kotlin"]
+	path = repos/didresolver-kotlin
+	url = https://github.com/g-roch/pqeid-didresolver-kotlin.git

@@ -1,0 +1,26 @@
+# Custom profile for the pqeid POC: a client_credentials client with the bproles our
+# swiyu-core-business-service instance expects for its identifier/status write API
+# (system-name "ti", format "system_@resource_#operation" - see
+# ServletSemanticAuthorization/SemanticApplicationRole in jeap-spring-boot-security-starter).
+# Loaded automatically from Spring Boot's externalized ./config/ convention, activated via
+# SPRING_PROFILES_ACTIVE=local-test,pqeid - no source modification needed.
+oauth-mock-data:
+  clients:
+    - client-id: "pqeid-poc-client"
+      client-secret: "{noop}secret"
+      subject: "pqeid-poc-client"
+      scope: ["offline_access"]
+      audience: ["bj-swiyu-ecosystem"]
+      bproles:
+        "b38a801c-f949-4332-b109-fb223477aa2c":
+          - "ti_@identifier_#read"
+          - "ti_@identifier_#write"
+          - "ti_@status_#read"
+          - "ti_@status_#write"
+    # Used by swiyu-core-business-service itself to authenticate at the introspection
+    # endpoint (client-id = its spring.application.name, per its own application.yml
+    # comment: "client id for introspection is configured in keycloak with the spring
+    # application name"). Not used to issue tokens, only for the introspection Basic Auth.
+    - client-id: "swiyu-core-business-service"
+      client-secret: "{noop}secret"
+      subject: "swiyu-core-business-service"

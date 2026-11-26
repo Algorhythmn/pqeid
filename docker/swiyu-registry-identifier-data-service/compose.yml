@@ -1,0 +1,27 @@
+services:
+  swiyu-registry-identifier-data-service:
+    build:
+      context: ../..
+      dockerfile: docker/swiyu-registry-identifier-data-service/Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      SPRING_DOCKER_COMPOSE_ENABLED: "false"
+      SERVER_PORT: 8190
+      # Reads the same DB that swiyu-core-business-service writes to (see
+      # docker/swiyu-core-business-service/compose.yml) - this is the whole point of the
+      # "shared" profile per the official README, just done via env override instead of a
+      # Spring profile so we don't need a second compose file mounted into the container.
+      SPRING_DATASOURCE_URL: jdbc:postgresql://cbs-identifier-registry-db:5432/identifier-registry-db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: secret
+      # validate, not create: the schema is owned and migrated by swiyu-core-business-service
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+    ports:
+      - "8190:8190"
+    # On a fresh (empty) DB this container starts before swiyu-core-business-service's
+    # Flyway migration has created the tables, fails schema validation and exits -
+    # retry until the schema exists instead of staying dead.
+    restart: on-failure
+    depends_on:
+      cbs-identifier-registry-db:
+        condition: service_started

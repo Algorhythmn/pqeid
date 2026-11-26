@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  POC stub replacing ch.admin.bit.jeap:jeap-spring-boot-logging-starter (internal-only).
+  Only configures a structured logging format via auto-configuration; no code depends
+  on its classes. Default Spring Boot / Logback logging is enough for the POC, so this
+  stub is an intentionally empty jar (see build-stub-repo.sh).
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>ch.admin.bit.jeap</groupId>
+    <artifactId>jeap-spring-boot-logging-starter</artifactId>
+    <version>33.11.0-poc-stub</version>
+    <packaging>jar</packaging>
+</project>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  POC stub replacing ch.admin.bit.jeap:jeap-spring-boot-monitoring-starter (internal-only).
+  Unlike the logging/swagger stubs (plain pom aggregating public deps, no code needed),
+  this one needs a real class: none of the official swiyu-registry-*-data-service repos
+  ship their own Spring Security config, yet the ones that pull in spring-boot-starter-security
+  directly (trust-data-service) get locked down by Spring Security's default deny-all as
+  soon as it's on the classpath. The real jeap ecosystem must supply an equivalent "open by
+  default" policy elsewhere (README: "the data service is always unprotected as all data on
+  the registers should be readable by everyone"). This module provides that, conditionally,
+  only when spring-security is actually present - so it's a no-op for identifier/status,
+  which don't depend on Spring Security at all.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.5.3</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>ch.admin.bit.jeap</groupId>
+    <artifactId>jeap-spring-boot-monitoring-starter</artifactId>
+    <version>33.11.0-poc-stub</version>
+    <packaging>jar</packaging>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-registry-prometheus</artifactId>
+        </dependency>
+        <!--
+          provided = compile-time only, NOT transitive: consumers that don't already depend
+          on spring-boot-starter-security themselves (identifier/status-data-service) never
+          see this on their classpath, so @ConditionalOnClass below correctly no-ops for them.
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
+</project>

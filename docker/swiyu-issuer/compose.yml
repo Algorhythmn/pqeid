@@ -1,0 +1,57 @@
+services:
+  issuer-postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: "issuer_mgmt_user"
+      POSTGRES_PASSWORD: "secret"
+      POSTGRES_DB: "issuer_db"
+    ports:
+      - "5434:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U issuer_mgmt_user -d issuer_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - issuer_db_data:/var/lib/postgresql/data
+
+  swiyu-issuer-service:
+    build:
+      context: ../..
+      dockerfile: docker/swiyu-issuer/Dockerfile
+    env_file:
+      - ./.env
+    environment:
+      # Default settings for the application. Only change these if you know what you are doing
+      LOGGING_LEVEL_CH_ADMIN_BJ_SWIYU: DEBUG
+      # false: our jeap-oauth-mock-server supports client_credentials natively, no admin.ch-style
+      # bootstrap refresh token needed (see docker/swiyu-issuer/.env)
+      SWIYU_STATUS_REGISTRY_AUTH_ENABLE_REFRESH_TOKEN_FLOW: "false"
+      OPENID_CONFIG_FILE: "file:/cfg-files/openid_metadata.json"
+      METADATA_CONFIG_FILE: "file:/cfg-files/issuer_metadata.json"
+      TOKEN_TTL: 600
+
+      # PQEID: post-quantum DPoP proofs exceed Tomcat's default 8 KB request-header limit
+      # (composite ML-DSA-65-ES256 DPoP alone is ~8.4 KB, plus Authorization on /credential)
+      SERVER_MAXHTTPREQUESTHEADERSIZE: "32KB"
+
+      # Persistence
+      POSTGRES_USER: "issuer_mgmt_user"
+      POSTGRES_PASSWORD: "secret"
+      POSTGRES_DB: "issuer_db"
+      POSTGRES_JDBC: "jdbc:postgresql://issuer-postgres:5432/issuer_db"
+    volumes:
+      # Static equivalents of the official compose.yml's "configs:" blocks (those interpolate
+      # ${EXTERNAL_URL} at compose-parse time, which only works cleanly when this file is the
+      # top-level compose file - not when included from the root compose.yml). EXTERNAL_URL is
+      # fixed for this deployment, so plain files are simpler and avoid that footgun.
+      - ./config/issuer_metadata.json:/cfg-files/issuer_metadata.json:ro
+      - ./config/openid_metadata.json:/cfg-files/openid_metadata.json:ro
+    ports:
+      - "8080:8080"
+    depends_on:
+      issuer-postgres:
+        condition: service_healthy
+
+volumes:
+  issuer_db_data:

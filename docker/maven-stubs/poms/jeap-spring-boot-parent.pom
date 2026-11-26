@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  POC stub replacing the real (internal-only) ch.admin.bit.jeap:jeap-spring-boot-parent.
+  The official swiyu-registry-*-data-service pom.xml files pin this exact groupId/
+  artifactId/version in their <parent> element and cannot be modified (see docker/README.md).
+  This stub provides just enough (Spring Boot BOM + plugin management via the public
+  spring-boot-starter-parent, plus dependencyManagement for the three jeap "starter"
+  artifacts also stubbed in this directory) for those poms to build unmodified.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.5.3</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>ch.admin.bit.jeap</groupId>
+    <artifactId>jeap-spring-boot-parent</artifactId>
+    <version>33.11.0</version>
+    <packaging>pom</packaging>
+
+    <!--
+      Some children (trust-data-service) redeclare their own lombok dependency using
+      ${lombok.version} without ever defining that property themselves - it must come from
+      the real parent's own <properties>. Mirrored here so that still resolves.
+    -->
+    <properties>
+        <lombok.version>1.18.46</lombok.version>
+    </properties>
+
+    <!--
+      The real parent provides Lombok to every child project without them having to
+      declare it themselves (identifier/status-data-service use Lombok annotations but
+      never declare the dependency at all). Mirrored here the same way.
+    -->
+    <dependencies>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <version>${lombok.version}</version>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>ch.admin.bit.jeap</groupId>
+                <artifactId>jeap-spring-boot-monitoring-starter</artifactId>
+                <version>33.11.0-poc-stub</version>
+            </dependency>
+            <dependency>
+                <groupId>ch.admin.bit.jeap</groupId>
+                <artifactId>jeap-spring-boot-logging-starter</artifactId>
+                <version>33.11.0-poc-stub</version>
+            </dependency>
+            <dependency>
+                <groupId>ch.admin.bit.jeap</groupId>
+                <artifactId>jeap-spring-boot-swagger-starter</artifactId>
+                <version>33.11.0-poc-stub</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <!--
+      Explicit annotationProcessorPaths: relying on Lombok being auto-discovered via the
+      plain compile classpath was not reliable in this build (Lombok present as a
+      "provided" dependency, but its generated members/constructors never materialized).
+      Declaring it as an explicit annotation processor path is Project Lombok's own
+      recommended, deterministic way to wire it into Maven and works regardless of that
+      classpath-discovery quirk.
+    -->
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <configuration>
+                        <annotationProcessorPaths>
+                            <path>
+                                <groupId>org.projectlombok</groupId>
+                                <artifactId>lombok</artifactId>
+                                <version>${lombok.version}</version>
+                            </path>
+                        </annotationProcessorPaths>
+                    </configuration>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+</project>

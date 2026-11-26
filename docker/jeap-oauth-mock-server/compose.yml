@@ -1,0 +1,13 @@
+services:
+  jeap-oauth-mock-server:
+    build:
+      context: ../..
+      dockerfile: docker/jeap-oauth-mock-server/Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: "local-test,pqeid"
+      # Default (localhost:8180, no context-path) becomes the JWT "iss" claim, which won't
+      # match from other containers on the compose network - must equal what those
+      # containers use as their configured issuer (see swiyu-core-business-service compose)
+      MOCKSERVER_BASE_URL: "http://jeap-oauth-mock-server:8180"
+    ports:
+      - "8180:8180"

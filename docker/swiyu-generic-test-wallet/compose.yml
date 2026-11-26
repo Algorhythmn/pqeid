@@ -1,0 +1,9 @@
+services:
+  wallet:
+    build:
+      dockerfile: ../../docker/swiyu-generic-test-wallet/Dockerfile
+      context: ../../repos/swiyu-generic-test-wallet/
+      additional_contexts:
+        - external-context=.
+    ports:
+      - "4200:80"

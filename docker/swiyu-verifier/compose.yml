@@ -1,0 +1,44 @@
+services:
+  verifier-postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: "verifier_user"
+      POSTGRES_PASSWORD: "secret"
+      POSTGRES_DB: "verifier_db"
+    ports:
+      - "5435:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U verifier_user -d verifier_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - verifier_db_data:/var/lib/postgresql/data
+
+  swiyu-verifier-service:
+    build:
+      context: ../..
+      dockerfile: docker/swiyu-verifier/Dockerfile
+    env_file:
+      - ./.env
+    environment:
+      OPENID_CLIENT_METADATA_FILE: "file:/verifier_metadata.json"
+
+      # Persistence
+      POSTGRES_USER: "verifier_user"
+      POSTGRES_PASSWORD: "secret"
+      POSTGRES_DB: "verifier_db"
+      POSTGRES_JDBC: "jdbc:postgresql://verifier-postgres:5432/verifier_db"
+    volumes:
+      # Static equivalent of the official compose.yml's "configs:" block (see the note in
+      # docker/swiyu-issuer/compose.yml - same reasoning: VERIFIER_DID is fixed here, so a
+      # plain file avoids relying on cross-file compose variable interpolation).
+      - ./config/verifier_metadata.json:/verifier_metadata.json:ro
+    ports:
+      - "8083:8080"
+    depends_on:
+      verifier-postgres:
+        condition: service_healthy
+
+volumes:
+  verifier_db_data:

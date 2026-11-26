@@ -1,0 +1,211 @@
+# Supporting infrastructure for swiyu-core-business-service, adapted from the official
+# repos/swiyu-core-business-service/docker-compose-module/*.yml (unmodified upstream)
+# with two changes:
+#   - every repo.bit.admin.ch:8444/* image swapped for its public equivalent (verified
+#     pullable without auth; the FOITT-internal mirror is unreachable from here anyway)
+#   - service/container names prefixed with cbs- to avoid collisions with the standalone
+#     identifier/status-registry-db services already defined in
+#     docker/swiyu-registry-{identifier,status}-data-service/compose.yml (this project
+#     merges every included compose file into one namespace)
+#
+# Ports 5180/5280 intentionally match what identifier/status-data-service's own
+# application-shared.yml profile expects for the DB core-business-service owns.
+services:
+  cbs-core-db:
+    image: postgres:17.8
+    container_name: cbs_core_db
+    volumes:
+      - cbs-core-db-data:/var/lib/postgresql/data   # survives 'compose down' (guide §60, F47)
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=secret
+      - POSTGRES_DB=bj_swiyu_ti_ctrl_core_db
+
+  cbs-identifier-registry-db:
+    image: postgres:17
+    container_name: cbs_identifier_registry_db
+    volumes:
+      - cbs-identifier-registry-db-data:/var/lib/postgresql/data   # survives 'compose down' (guide §60, F47)
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=secret
+      - POSTGRES_DB=identifier-registry-db
+    ports:
+      - "5180:5432"
+
+  cbs-status-registry-db:
+    image: postgres:17
+    container_name: cbs_status_registry_db
+    volumes:
+      - cbs-status-registry-db-data:/var/lib/postgresql/data   # survives 'compose down' (guide §60, F47)
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=secret
+      - POSTGRES_DB=status-registry-db
+    ports:
+      - "5280:5432"
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.9.5
+    hostname: zookeeper
+    container_name: zookeeper
+    ports:
+      - "2181:2181"
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+
+  broker:
+    image: confluentinc/cp-enterprise-kafka:7.9.5
+    hostname: broker
+    container_name: broker
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: "zookeeper:2181"
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://broker:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_METRIC_REPORTERS: io.confluent.metrics.reporter.ConfluentMetricsReporter
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      CONFLUENT_METRICS_REPORTER_BOOTSTRAP_SERVERS: broker:29092
+      CONFLUENT_METRICS_REPORTER_ZOOKEEPER_CONNECT: zookeeper:2181
+      CONFLUENT_METRICS_REPORTER_TOPIC_REPLICAS: 1
+      CONFLUENT_METRICS_ENABLE: "true"
+      CONFLUENT_SUPPORT_CUSTOMER_ID: "anonymous"
+
+  schema-registry:
+    image: confluentinc/cp-schema-registry:7.9.5
+    hostname: schema-registry
+    container_name: schema-registry
+    depends_on:
+      - zookeeper
+      - broker
+    ports:
+      - "8081:8081"
+    environment:
+      SCHEMA_REGISTRY_HOST_NAME: schema-registry
+      SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS: "broker:29092"
+
+  control-center:
+    image: confluentinc/cp-enterprise-control-center:7.9.5
+    hostname: control-center
+    container_name: control-center
+    depends_on:
+      - zookeeper
+      - broker
+      - schema-registry
+    ports:
+      - "9021:9021"
+    environment:
+      CONTROL_CENTER_BOOTSTRAP_SERVERS: "broker:29092"
+      CONTROL_CENTER_ZOOKEEPER_CONNECT: "zookeeper:2181"
+      CONTROL_CENTER_SCHEMA_REGISTRY_URL: "http://schema-registry:8081"
+      CONTROL_CENTER_REPLICATION_FACTOR: 1
+      CONTROL_CENTER_INTERNAL_TOPICS_PARTITIONS: 1
+      CONTROL_CENTER_MONITORING_INTERCEPTOR_TOPIC_PARTITIONS: 1
+      CONFLUENT_METRICS_TOPIC_REPLICATION: 1
+      PORT: 9021
+
+  minio:
+    image: minio/minio:RELEASE.2025-09-07T16-13-09Z
+    container_name: minio
+    ports:
+      - "8202:9000"
+      - "8201:8201"
+    environment:
+      MINIO_ROOT_USER: dev
+      MINIO_ROOT_PASSWORD: devsecret
+      http_proxy: ""
+      https_proxy: ""
+      HTTP_PROXY: ""
+      HTTPS_PROXY: ""
+    command: 'server /data --console-address ":8201"'
+
+  antivirus:
+    image: mockserver/mockserver:5.15.0
+    container_name: antivirus
+    ports:
+      - "8203:8203"
+    volumes:
+      - ../../repos/swiyu-core-business-service/docker-compose-module/antivirus/initializerJson.json:/config/initializerJson.json
+      - ../../repos/swiyu-core-business-service/specs/antivirus-openapi-spec.yml:/config/antivirus-openapi-spec.yml
+    environment:
+      SERVER_PORT: 8203
+      MOCKSERVER_INITIALIZATION_JSON_PATH: /config/initializerJson.json
+
+  swiyu-core-business-service:
+    build:
+      context: ../..
+      dockerfile: docker/swiyu-core-business-service/Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      SPRING_DOCKER_COMPOSE_ENABLED: "false"
+      SERVER_PORT: 8200
+
+      # Datasources -> our cbs-* postgres containers (see above), not localhost
+      SPRING_DATASOURCE_CORE_DB_URL: jdbc:postgresql://cbs-core-db:5432/bj_swiyu_ti_ctrl_core_db
+      SPRING_DATASOURCE_CORE_DB_USERNAME: postgres
+      SPRING_DATASOURCE_CORE_DB_PASSWORD: secret
+      SPRING_DATASOURCE_IDENTIFIER_REGISTRY_DB_URL: jdbc:postgresql://cbs-identifier-registry-db:5432/identifier-registry-db
+      SPRING_DATASOURCE_IDENTIFIER_REGISTRY_DB_USERNAME: postgres
+      SPRING_DATASOURCE_IDENTIFIER_REGISTRY_DB_PASSWORD: secret
+      SPRING_DATASOURCE_STATUS_REGISTRY_DB_URL: jdbc:postgresql://cbs-status-registry-db:5432/status-registry-db
+      SPRING_DATASOURCE_STATUS_REGISTRY_DB_USERNAME: postgres
+      SPRING_DATASOURCE_STATUS_REGISTRY_DB_PASSWORD: secret
+
+      # Kafka/schema-registry -> broker's internal PLAINTEXT listener, not host-mapped localhost
+      JEAP_MESSAGING_KAFKA_BOOTSTRAPSERVERS: "http://broker:29092"
+      JEAP_MESSAGING_KAFKA_SCHEMAREGISTRYURL: "http://schema-registry:8081"
+
+      # S3 (minio) -> internal S3 API port (9000), not the host-mapped 8202
+      JEAP_S3_CLIENT_ENDPOINT_URL: "http://minio:9000/"
+
+      # Antivirus mock -> container's own port (same number, just resolved via service name)
+      JEAP_ANTIVIRUS_SERVICE_URL: "http://antivirus:8203/"
+
+      # OAuth2 resource server -> local jeap-oauth-mock-server instead of the unreachable
+      # admin.ch dev-stage mock (see docker/jeap-oauth-mock-server)
+      # Must match exactly the mock server's mockserver.base-url (its JWT "iss" claim comes
+      # from that, NOT from the request path) - see docker/jeap-oauth-mock-server/compose.yml
+      JEAP_SECURITY_OAUTH2_RESOURCESERVER_AUTHORIZATION_SERVER_ISSUER: "http://jeap-oauth-mock-server:8180"
+      JEAP_SECURITY_OAUTH2_RESOURCESERVER_AUTHORIZATION_SERVER_JWK_SET_URI: "http://jeap-oauth-mock-server:8180/jeap-oauth-mock-server/.well-known/jwks.json"
+      JEAP_SECURITY_OAUTH2_RESOURCESERVER_AUTHORIZATION_SERVER_INTROSPECTION_URI: "http://jeap-oauth-mock-server:8180/jeap-oauth-mock-server/oauth2/introspect"
+      JEAP_SECURITY_OAUTH2_RESOURCESERVER_AUTHORIZATION_SERVER_INTROSPECTION_CLIENT_SECRET: "secret"
+
+      # Identifier/status registry base-URL templates -> our own domains instead of
+      # admin.ch (application-local.yml hardcodes the admin.ch dev-stage ones, but env vars
+      # take precedence over profile-specific yml). Required, not cosmetic: uploaded DID
+      # logs are rejected (identifier_validation_failed) unless their DID's base registry
+      # URL matches one of these templates.
+      APP_IDENTIFIER_REGISTRY_DEFAULT_PUBLIC_RESOLVE_URL_TEMPLATE: "https://identifier-reg.pqeid.g-roch.ch/api/v1/did/%s"
+      APP_IDENTIFIER_REGISTRY_DID_TDW_ROUTE_TEMPLATE: "https://identifier-reg.pqeid.g-roch.ch/api/v1/did/{0}"
+      APP_IDENTIFIER_REGISTRY_DID_WEB_TEMPLATE: "did:web:identifier-reg.pqeid.g-roch.ch:api:v1:did:{0}"
+      APP_STATUS_REGISTRY_DATA_URL_TEMPLATE: "https://status-reg.pqeid.g-roch.ch/api/v1/statuslist/{0}.{1}"
+    ports:
+      - "8200:8200"
+    depends_on:
+      cbs-core-db:
+        condition: service_started
+      cbs-identifier-registry-db:
+        condition: service_started
+      cbs-status-registry-db:
+        condition: service_started
+      schema-registry:
+        condition: service_started
+      minio:
+        condition: service_started
+      antivirus:
+        condition: service_started
+      jeap-oauth-mock-server:
+        condition: service_started
+
+volumes:
+  cbs-core-db-data:
+  cbs-identifier-registry-db-data:
+  cbs-status-registry-db-data:

@@ -1,0 +1,44 @@
+{
+  "credential_issuer": "https://issuer.pqeid.g-roch.ch",
+  "credential_endpoint": "https://issuer.pqeid.g-roch.ch/oid4vci/api/credential",
+  "deferred_credential_endpoint": "https://issuer.pqeid.g-roch.ch/oid4vci/api/deferred_credential",
+  "nonce_endpoint": "https://issuer.pqeid.g-roch.ch/oid4vci/api/nonce",
+  "version": "1.0",
+  "display": [
+    { "name": "Mein Test VC", "locale": "de-CH" },
+    { "name": "Mein Test VC", "locale": "fr-CH" }
+  ],
+  "batch_credential_issuance": {
+    "batch_size": 10
+  },
+  "credential_response_encryption": {
+    "encryption_required": false,
+    "alg_values_supported": ["XWING"],
+    "enc_values_supported": ["A256GCM"]
+  },
+  "credential_configurations_supported": {
+    "my-test-vc": {
+      "format": "dc+sd-jwt",
+      "cryptographic_binding_methods_supported": ["jwk"],
+      "credential_signing_alg_values_supported": ["ML-DSA-65-ES256"],
+      "proof_types_supported": {
+        "jwt": {
+          "proof_signing_alg_values_supported": ["ML-DSA-65-ES256"]
+        }
+      },
+      "display": [
+        { "name": "Test VC", "locale": "de-CH" },
+        { "name": "Test VC", "locale": "fr-CH" }
+      ],
+      "vct": "betaid-sdjw-v2",
+      "credential_metadata": {
+        "claims": [
+          { "path": ["family_name"], "mandatory": true },
+          { "path": ["given_name"], "mandatory": true },
+          { "path": ["birth_date"], "mandatory": true }
+        ]
+      },
+      "order": ["family_name", "given_name", "birth_date"]
+    }
+  }
+}
